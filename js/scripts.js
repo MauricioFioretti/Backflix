@@ -95,7 +95,7 @@ async function load(){
       ...x,
       _name: lower(x.name),
       _type: guessType(x.mimeType),
-      _category: norm(x.category),
+      _category: norm(x.category || x.library),
       _series: norm(x.series || x.saga), // si no hay series, usamos saga
       _season: norm(x.season),
       _date: String(x.modifiedTime || x.uploadedAt || ""),
