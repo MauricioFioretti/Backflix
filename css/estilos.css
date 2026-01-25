@@ -470,3 +470,88 @@ select:focus, input:focus{
     max-width: 70vw;
   }
 }
+
+/* ===== FIX MOBILE TOPBAR (evita superposición) ===== */
+@media (max-width: 640px){
+  .topbar{
+    flex-wrap: wrap;          /* permite 2 filas */
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand{
+    flex: 1 1 100%;           /* ocupa toda la fila */
+    justify-content: flex-start;
+  }
+
+  .actions{
+    flex: 1 1 100%;           /* segunda fila completa */
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Botones más compactos */
+  .btn, .pill{
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: .88rem;
+  }
+
+  /* Evita que el logo sea gigante en mobile */
+  .brandLogo img{
+    height: 30px;
+    max-width: 46vw;          /* así no se come todo el ancho */
+  }
+}
+
+/* Texto largo/short del botón instructivo */
+.helpShort{ display:none; }
+
+@media (max-width: 640px){
+  .helpLong{ display:none; }
+  .helpShort{ display:inline; }
+  .subtitle{ display:none; }
+}
+
+@media (max-width: 640px){
+  .topbar{
+    flex-direction: column;     /* apila */
+    align-items: stretch;       /* ocupa todo el ancho */
+    gap: 10px;
+    padding: 12px 12px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  /* si usás imagen logo */
+  .brandLogo img{
+    height: 30px;
+    max-width: 58vw;
+    display:block;
+  }
+
+  /* Acciones abajo, centradas y con buen spacing */
+  .actions{
+    width: 100%;
+    display: flex;
+    justify-content: center;    /* centrado (queda más lindo) */
+    gap: 10px;
+  }
+
+  /* Que los 3 botones ocupen el ancho parejo */
+  .actions > *{
+    flex: 1 1 0;
+    text-align: center;
+  }
+
+  .btn, .pill{
+    padding: 10px 10px;
+    font-size: .9rem;
+    border-radius: 14px;
+  }
+}
