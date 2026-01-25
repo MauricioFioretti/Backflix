@@ -93,9 +93,9 @@ async function load() {
 
     ALL = (data.rows || []).map(x => ({
       ...x,
-      _name: lower(x.name),
+      _name: lower(x.displayName || x.name),
       _display: norm(x.displayName || x.name),
-      _qname: lower(x.displayName || x.name),
+      _qname: lower(`${x.displayName || x.name} ${x.tags || ""}`),
       _type: guessType(x.mimeType),
       _category: norm(x.category || x.library),
       _series: norm(x.series || x.saga), // si no hay series, usamos saga
@@ -106,6 +106,7 @@ async function load() {
     }));
 
     buildFacetOptions();
+    ui.sort.value = "name_asc";
     apply();
     ui.status.textContent = `Listo · ${ALL.length} items`;
     ui.countPill.textContent = `${ALL.length} items`;
@@ -177,8 +178,8 @@ function sortView() {
 
   if (s === "date_desc") VIEW.sort((a, b) => str(b._date).localeCompare(str(a._date)));
   else if (s === "date_asc") VIEW.sort((a, b) => str(a._date).localeCompare(str(b._date)));
-  else if (s === "name_asc") VIEW.sort((a, b) => str(a.name).localeCompare(str(b.name)));
-  else if (s === "name_desc") VIEW.sort((a, b) => str(b.name).localeCompare(str(a.name)));
+  else if (s === "name_asc") VIEW.sort((a, b) => str(a._display).localeCompare(str(b._display)));
+  else if (s === "name_desc") VIEW.sort((a, b) => str(b._display).localeCompare(str(a._display)));
   else if (s === "size_desc") VIEW.sort((a, b) => num(b._size) - num(a._size));
   else if (s === "size_asc") VIEW.sort((a, b) => num(a._size) - num(b._size));
 }
