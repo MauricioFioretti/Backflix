@@ -107,7 +107,9 @@ async function load() {
 
     buildFacetOptions();
     ui.sort.value = "name_asc";
+    ui.view.value = "grid";
     apply();
+    render();
     ui.status.textContent = `Listo · ${ALL.length} items`;
     ui.countPill.textContent = `${ALL.length} items`;
   } catch (e) {

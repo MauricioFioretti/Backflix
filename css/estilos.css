@@ -1,12 +1,19 @@
 :root {
-  --bg: #0b1220;
-  --card: #0f172a;
-  --card2: #101c33;
+  --bg: #0b0b0d;
+  --bg2: #0f0f12;
+
+  --card: #141417;
+  --card2: #1b1b20;
+
   --border: rgba(255, 255, 255, .10);
-  --text: #e8eefc;
-  --muted: rgba(232, 238, 252, .68);
-  --shadow: 0 14px 40px rgba(0, 0, 0, .45);
+  --text: #f2f2f2;
+  --muted: rgba(242, 242, 242, .65);
+
+  --shadow: 0 14px 40px rgba(0, 0, 0, .55);
   --r: 16px;
+
+  --accent: #e50914;
+  /* toque netflix */
 }
 
 * {
@@ -17,25 +24,24 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   background:
-    radial-gradient(1200px 500px at 20% -10%, rgba(56, 189, 248, .18), transparent 60%),
-    radial-gradient(900px 400px at 80% 0%, rgba(167, 139, 250, .18), transparent 55%),
-    var(--bg);
+    radial-gradient(1100px 500px at 30% -20%, rgba(229, 9, 20, .10), transparent 60%),
+    radial-gradient(900px 400px at 80% 0%, rgba(255, 255, 255, .06), transparent 55%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
   color: var(--text);
 }
 
 /* TOPBAR */
-.topbar {
+.topbar{
   position: sticky;
-  top: 0;
+  top:0;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  background: rgba(11, 18, 32, .92);
-  /* más sólido */
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(10,10,12,.92);
   backdrop-filter: blur(10px);
 }
 
@@ -45,16 +51,17 @@ body {
   align-items: center;
 }
 
-.logo {
+.logo{
   width: 38px;
   height: 38px;
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, rgba(56, 189, 248, .25), rgba(167, 139, 250, .25));
-  border: 1px solid var(--border);
+  background: rgba(229,9,20,.14);
+  border: 1px solid rgba(229,9,20,.35);
   box-shadow: var(--shadow);
   font-weight: 900;
+  color: var(--text);
 }
 
 .title {
@@ -105,14 +112,14 @@ body {
   margin: 0 auto;
 }
 
-.card {
-  background: rgba(15, 23, 42, .92);
-  /* sólido */
-  border: 1px solid var(--border);
+.card{
+  background: rgba(20,20,23,.92);  /* negro/gris */
+  border: 1px solid rgba(255,255,255,.10);
   border-radius: var(--r);
   box-shadow: var(--shadow);
   overflow: hidden;
 }
+
 
 .filters {
   padding: 12px;
@@ -191,7 +198,7 @@ input::placeholder {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, .04);
+  background: rgba(255,255,255,.035);
   margin-bottom: 10px;
 }
 
@@ -209,7 +216,7 @@ input::placeholder {
   place-items: center;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(0, 0, 0, .25);
+  background: rgba(0,0,0,.35);  
   flex: 0 0 auto;
 }
 
@@ -263,36 +270,49 @@ input::placeholder {
   gap: 12px;
 }
 
-.cardItem {
-  border: 1px solid var(--border);
+.cardItem{
+  border: 1px solid rgba(255,255,255,.10);
   border-radius: 16px;
-  background: rgba(255, 255, 255, .04);
+  background: rgba(255,255,255,.03);
   overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0,0,0,.35);
 }
 
-.thumb {
-  height: 120px;
+.thumb{
+  height: 140px;
+  position: relative;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, .25);
-  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,.35);
+  border-bottom: 1px solid rgba(255,255,255,.08);
 }
 
-.body {
+/* Esto es CLAVE: overlay para que si hay imagen clara, el texto arriba se lea */
+.thumb::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.75));
+  pointer-events:none;
+}
+
+.body{
   padding: 10px;
+  background: rgba(15,15,18,.92);
+}
+
+.cardBtns{
+  padding: 10px;
+  padding-top: 0;
+  display:flex;
+  gap:8px;
+  flex-wrap: wrap;
+  background: rgba(15,15,18,.92);
 }
 
 .small {
   color: var(--muted);
   font-size: .82rem;
-}
-
-.cardBtns {
-  padding: 10px;
-  padding-top: 0;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 /* TOAST */
@@ -357,4 +377,96 @@ input::placeholder {
     max-width: 88vw;
   }
 
+}
+
+/* SELECT: que no quede ilegible cuando abre */
+select, option{
+  color: var(--text);
+  background-color: #121216;
+}
+select{
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(242,242,242,.8) 50%),
+    linear-gradient(135deg, rgba(242,242,242,.8) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% + 1px),
+    calc(100% - 12px) calc(50% + 1px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+select:focus, input:focus{
+  border-color: rgba(229,9,20,.45);
+  box-shadow: 0 0 0 3px rgba(229,9,20,.12);
+}
+
+.btnSmall{
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+  cursor: pointer;
+}
+.btnSmall:hover{
+  background: rgba(255,255,255,.10);
+}
+.btn{
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover{ background: rgba(255,255,255,.10); }
+.btn.ghost{
+  background: transparent;
+  border-color: rgba(255,255,255,.12);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width: 0;
+}
+
+.brandLogo{
+  display:flex;
+  align-items:center;
+  text-decoration:none;
+  min-width: 0;
+}
+
+.brandLogo img{
+  height: 42px;          /* ajustá si querés más grande */
+  width: auto;
+  max-width: 52vw;       /* evita que explote en pantallas chicas */
+  object-fit: contain;
+  display:block;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.55));
+}
+
+.brandText{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.subtitle{
+  color: var(--muted);
+  font-size: .85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mobile: achicamos un toque el logo */
+@media (max-width: 640px){
+  .brandLogo img{
+    height: 34px;
+    max-width: 70vw;
+  }
 }
