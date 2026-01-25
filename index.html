@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drive View</title>
+  <link rel="stylesheet" href="./css/estilos.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">DV</div>
+      <div>
+        <div class="title">Drive View</div>
+        <div class="subtitle">Solo lectura · listado desde Sheets</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnRefresh" class="btn">Refrescar</button>
+      <div id="countPill" class="pill">0 items</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="filters card">
+      <div class="field grow">
+        <label>Buscar</label>
+        <input id="q" placeholder="Nombre contiene..." />
+      </div>
+
+      <div class="field">
+        <label>Tipo</label>
+        <select id="type">
+          <option value="all">Todos</option>
+          <option value="video">Video</option>
+          <option value="image">Imágenes</option>
+          <option value="audio">Audio</option>
+          <option value="pdf">PDF</option>
+          <option value="doc">Docs</option>
+          <option value="sheet">Sheets</option>
+          <option value="slide">Slides</option>
+          <option value="other">Otros</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Categoría</label>
+        <select id="category">
+          <option value="">Todas</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Serie / Saga</label>
+        <select id="series">
+          <option value="">Todas</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Temporada</label>
+        <select id="season" disabled>
+          <option value="">Todas</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Orden</label>
+        <select id="sort">
+          <option value="date_desc">Fecha (nuevo → viejo)</option>
+          <option value="date_asc">Fecha (viejo → nuevo)</option>
+          <option value="name_asc">Nombre (A → Z)</option>
+          <option value="name_desc">Nombre (Z → A)</option>
+          <option value="size_desc">Tamaño (grande → chico)</option>
+          <option value="size_asc">Tamaño (chico → grande)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Vista</label>
+        <select id="view">
+          <option value="list">Lista</option>
+          <option value="grid">Grid</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sectionHeader">
+        <h2>Archivos</h2>
+        <div class="rightInfo">
+          <span id="status" class="muted">—</span>
+          <button id="btnCopyGroup" class="btn ghost">Copiar links (vista actual)</button>
+        </div>
+      </div>
+
+      <div id="list" class="list"></div>
+      <div id="grid" class="grid" style="display:none"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <script src="./js/scripts.js"></script>
+</body>
+</html>
