@@ -29,24 +29,24 @@ const ui = {
   btnCopyGroup: el("btnCopyGroup"),
 };
 
-function toast(msg, ms=2800){
+function toast(msg, ms = 2800) {
   const t = el("toast");
   t.textContent = msg;
   t.style.display = "block";
   t.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(()=> {
+  toast._t = setTimeout(() => {
     t.classList.remove("show");
     t.style.display = "none";
   }, ms);
 }
 
 // === HELPERS ===
-function norm(s){ return String(s || "").trim(); }
-function lower(s){ return norm(s).toLowerCase(); }
+function norm(s) { return String(s || "").trim(); }
+function lower(s) { return norm(s).toLowerCase(); }
 
-function guessType(mime){
-  const m = String(mime||"");
+function guessType(mime) {
+  const m = String(mime || "");
   if (m.startsWith("video/")) return "video";
   if (m.startsWith("image/")) return "image";
   if (m.startsWith("audio/")) return "audio";
@@ -57,35 +57,35 @@ function guessType(mime){
   return "other";
 }
 
-function fmtBytes(x){
+function fmtBytes(x) {
   const n = Number(x);
   if (!Number.isFinite(n) || n <= 0) return "";
-  const u = ["B","KB","MB","GB","TB"];
-  let v=n, i=0;
-  while(v>=1024 && i<u.length-1){ v/=1024; i++; }
+  const u = ["B", "KB", "MB", "GB", "TB"];
+  let v = n, i = 0;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
   return `${v.toFixed(2)} ${u[i]}`;
 }
 
-function iconEmoji(mime){
+function iconEmoji(mime) {
   const t = guessType(mime);
-  if (t==="video") return "🎬";
-  if (t==="image") return "🖼️";
-  if (t==="audio") return "🎵";
-  if (t==="pdf") return "📄";
-  if (t==="doc") return "📝";
-  if (t==="sheet") return "📊";
-  if (t==="slide") return "📽️";
+  if (t === "video") return "🎬";
+  if (t === "image") return "🖼️";
+  if (t === "audio") return "🎵";
+  if (t === "pdf") return "📄";
+  if (t === "doc") return "📝";
+  if (t === "sheet") return "📊";
+  if (t === "slide") return "📽️";
   return "📦";
 }
 
-function getBestLink(row){
+function getBestLink(row) {
   return row.publicLink || row.webViewLink || "";
 }
 
 // === LOAD ===
-async function load(){
+async function load() {
   ui.status.textContent = "Cargando…";
-  try{
+  try {
     const url = `${SHEETS_ENDPOINT}?mode=list&limit=20000`;
     const r = await fetch(url, { cache: "no-store" });
     const data = await r.json();
@@ -94,6 +94,8 @@ async function load(){
     ALL = (data.rows || []).map(x => ({
       ...x,
       _name: lower(x.name),
+      _display: norm(x.displayName || x.name),
+      _qname: lower(x.displayName || x.name),
       _type: guessType(x.mimeType),
       _category: norm(x.category || x.library),
       _series: norm(x.series || x.saga), // si no hay series, usamos saga
@@ -107,18 +109,18 @@ async function load(){
     apply();
     ui.status.textContent = `Listo · ${ALL.length} items`;
     ui.countPill.textContent = `${ALL.length} items`;
-  }catch(e){
+  } catch (e) {
     console.error(e);
     ui.status.textContent = "Error al cargar";
     toast(e.message || String(e));
   }
 }
 
-function uniqSorted(arr){
-  return Array.from(new Set(arr.filter(Boolean))).sort((a,b)=> a.localeCompare(b));
+function uniqSorted(arr) {
+  return Array.from(new Set(arr.filter(Boolean))).sort((a, b) => a.localeCompare(b));
 }
 
-function buildFacetOptions(){
+function buildFacetOptions() {
   // Categorías
   const cats = uniqSorted(ALL.map(x => x._category));
   ui.category.innerHTML = `<option value="">Todas</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -131,9 +133,9 @@ function buildFacetOptions(){
   refreshSeasons();
 }
 
-function refreshSeasons(){
+function refreshSeasons() {
   const selSeries = norm(ui.series.value);
-  if (!selSeries){
+  if (!selSeries) {
     ui.season.disabled = true;
     ui.season.innerHTML = `<option value="">Todas</option>`;
     return;
@@ -148,7 +150,7 @@ function refreshSeasons(){
 }
 
 // === FILTER + SORT ===
-function apply(){
+function apply() {
   const q = lower(ui.q.value);
   const type = ui.type.value;
   const category = norm(ui.category.value);
@@ -156,7 +158,7 @@ function apply(){
   const season = norm(ui.season.value);
 
   VIEW = ALL.filter(x => {
-    if (q && !x._name.includes(q)) return false;
+    if (q && !x._qname.includes(q)) return false;
     if (type !== "all" && x._type !== type) return false;
     if (category && x._category !== category) return false;
     if (series && x._series !== series) return false;
@@ -168,35 +170,35 @@ function apply(){
   render();
 }
 
-function sortView(){
+function sortView() {
   const s = ui.sort.value;
   const str = (x) => String(x || "");
   const num = (x) => Number(x || 0);
 
-  if (s==="date_desc") VIEW.sort((a,b)=> str(b._date).localeCompare(str(a._date)));
-  else if (s==="date_asc") VIEW.sort((a,b)=> str(a._date).localeCompare(str(b._date)));
-  else if (s==="name_asc") VIEW.sort((a,b)=> str(a.name).localeCompare(str(b.name)));
-  else if (s==="name_desc") VIEW.sort((a,b)=> str(b.name).localeCompare(str(a.name)));
-  else if (s==="size_desc") VIEW.sort((a,b)=> num(b._size) - num(a._size));
-  else if (s==="size_asc") VIEW.sort((a,b)=> num(a._size) - num(b._size));
+  if (s === "date_desc") VIEW.sort((a, b) => str(b._date).localeCompare(str(a._date)));
+  else if (s === "date_asc") VIEW.sort((a, b) => str(a._date).localeCompare(str(b._date)));
+  else if (s === "name_asc") VIEW.sort((a, b) => str(a.name).localeCompare(str(b.name)));
+  else if (s === "name_desc") VIEW.sort((a, b) => str(b.name).localeCompare(str(a.name)));
+  else if (s === "size_desc") VIEW.sort((a, b) => num(b._size) - num(a._size));
+  else if (s === "size_asc") VIEW.sort((a, b) => num(a._size) - num(b._size));
 }
 
 
 // === RENDER ===
-function render(){
+function render() {
   ui.countPill.textContent = `${VIEW.length} items`;
   ui.status.textContent = `Mostrando: ${VIEW.length}`;
 
   const mode = ui.view.value;
-  ui.list.style.display = (mode==="list") ? "" : "none";
-  ui.grid.style.display = (mode==="grid") ? "" : "none";
+  ui.list.style.display = (mode === "list") ? "" : "none";
+  ui.grid.style.display = (mode === "grid") ? "" : "none";
 
-  if (mode==="list") renderList();
+  if (mode === "list") renderList();
   else renderGrid();
 }
 
-function renderList(){
-  if (!VIEW.length){
+function renderList() {
+  if (!VIEW.length) {
     ui.list.innerHTML = `<div class="muted" style="padding:14px;">No hay resultados.</div>`;
     return;
   }
@@ -218,7 +220,7 @@ function renderList(){
         <div class="left">
           <div class="icon">${iconEmoji(row.mimeType)}</div>
           <div class="meta">
-            <div class="name" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</div>
+            <div class="name" title="${escapeHtml(row._display)}">${escapeHtml(row._display)}</div>
             <div class="info" title="${escapeHtml(extra)}">${escapeHtml(extra)}</div>
           </div>
         </div>
@@ -233,8 +235,8 @@ function renderList(){
   }).join("");
 }
 
-function renderGrid(){
-  if (!VIEW.length){
+function renderGrid() {
+  if (!VIEW.length) {
     ui.grid.innerHTML = `<div class="muted" style="padding:14px;">No hay resultados.</div>`;
     return;
   }
@@ -252,7 +254,7 @@ function renderGrid(){
         <div class="thumb">${iconEmoji(row.mimeType)}</div>
         <div class="body">
           <div style="font-weight:900; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
-               title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</div>
+               title="${escapeHtml(row._display)}">${escapeHtml(row._display)}</div>
           <div class="small" title="${escapeHtml(sub)}">${escapeHtml(sub || row.mimeType || "")}</div>
         </div>
         <div class="cardBtns">
@@ -265,36 +267,36 @@ function renderGrid(){
 }
 
 // === ACTIONS ===
-function openLink(url){
-  if (!url){ toast("No hay link"); return; }
+function openLink(url) {
+  if (!url) { toast("No hay link"); return; }
   window.open(url, "_blank");
 }
 
-async function copyText(t){
-  try{
-    await navigator.clipboard.writeText(String(t||""));
+async function copyText(t) {
+  try {
+    await navigator.clipboard.writeText(String(t || ""));
     toast("Copiado");
-  }catch{
+  } catch {
     toast("No se pudo copiar");
   }
 }
 
 ui.btnCopyGroup.addEventListener("click", async () => {
   const links = VIEW.map(x => x._link).filter(Boolean);
-  if (!links.length){ toast("No hay links"); return; }
+  if (!links.length) { toast("No hay links"); return; }
   await copyText(links.join("\n"));
   toast(`Copiados ${links.length} links`);
 });
 
 // === SAFE HTML helpers ===
-function escapeHtml(s){
-  return String(s||"").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
-function escapeJs(s){
+function escapeJs(s) {
   // mínimo para meter dentro de comillas simples
-  return String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
 // === EVENTS ===
