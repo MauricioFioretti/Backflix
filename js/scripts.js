@@ -66,6 +66,11 @@ function fmtBytes(x) {
   return `${v.toFixed(2)} ${u[i]}`;
 }
 
+function fecha(iso) {
+  const d = new Date(iso);
+  return iso && !isNaN(d) ? d.toLocaleDateString("es-AR") : "";
+}
+
 function iconEmoji(mime) {
   const t = guessType(mime);
   if (t === "video") return "🎬";
@@ -78,20 +83,22 @@ function iconEmoji(mime) {
   return "📦";
 }
 
+// Solo direcciones https: lo demás no se abre ni se copia
 function getBestLink(row) {
-  return row.publicLink || row.webViewLink || "";
+  return [row.publicLink, row.webViewLink].map(norm).find(x => /^https:\/\//i.test(x)) || "";
 }
 
 // === LOAD ===
 async function load() {
   ui.status.textContent = "Cargando…";
+  ui.btnRefresh.disabled = true;
   try {
     const url = `${SHEETS_ENDPOINT}?mode=list&limit=20000`;
     const r = await fetch(url, { cache: "no-store" });
     const data = await r.json();
     if (!data?.ok) throw new Error(data?.error || "No se pudo leer la planilla");
 
-    ALL = (data.rows || []).map(x => ({
+    ALL = (data.rows || []).filter(x => x.fileId).map(x => ({
       ...x,
       _name: lower(x.displayName || x.name),
       _display: norm(x.displayName || x.name),
@@ -106,24 +113,25 @@ async function load() {
     }));
 
     buildFacetOptions();
-    ui.sort.value = "name_asc";
-    ui.view.value = "grid";
     apply();
-    render();
-    ui.status.textContent = `Listo · ${ALL.length} items`;
-    ui.countPill.textContent = `${ALL.length} items`;
   } catch (e) {
-    console.error(e);
-    ui.status.textContent = "Error al cargar";
-    toast(e.message || String(e));
+    console.warn(e);
+    ui.status.textContent = ALL.length ? "No se pudo actualizar" : "No se pudo cargar la lista. Tocá Refrescar.";
+    toast("No se pudo leer la lista. Probá de nuevo.");
+  } finally {
+    ui.btnRefresh.disabled = false;
   }
 }
 
+// "Temporada 2" antes que "Temporada 10", y sin separar los acentos
+const comparar = new Intl.Collator("es", { sensitivity: "base", numeric: true }).compare;
+
 function uniqSorted(arr) {
-  return Array.from(new Set(arr.filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  return Array.from(new Set(arr.filter(Boolean))).sort(comparar);
 }
 
 function buildFacetOptions() {
+  const antes = [ui.category.value, ui.series.value, ui.season.value];
   // Categorías
   const cats = uniqSorted(ALL.map(x => x._category));
   ui.category.innerHTML = `<option value="">Todas</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -133,7 +141,13 @@ function buildFacetOptions() {
   ui.series.innerHTML = `<option value="">Todas</option>` + series.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
 
   // Temporadas: se llenan según serie seleccionada
+  ui.category.value = antes[0];
+  ui.series.value = antes[1];
+  if (ui.category.selectedIndex < 0) ui.category.value = "";
+  if (ui.series.selectedIndex < 0) ui.series.value = "";
   refreshSeasons();
+  ui.season.value = antes[2];
+  if (ui.season.selectedIndex < 0) ui.season.value = "";
 }
 
 function refreshSeasons() {
@@ -180,8 +194,8 @@ function sortView() {
 
   if (s === "date_desc") VIEW.sort((a, b) => str(b._date).localeCompare(str(a._date)));
   else if (s === "date_asc") VIEW.sort((a, b) => str(a._date).localeCompare(str(b._date)));
-  else if (s === "name_asc") VIEW.sort((a, b) => str(a._display).localeCompare(str(b._display)));
-  else if (s === "name_desc") VIEW.sort((a, b) => str(b._display).localeCompare(str(a._display)));
+  else if (s === "name_asc") VIEW.sort((a, b) => comparar(str(a._display), str(b._display)));
+  else if (s === "name_desc") VIEW.sort((a, b) => comparar(str(b._display), str(a._display)));
   else if (s === "size_desc") VIEW.sort((a, b) => num(b._size) - num(a._size));
   else if (s === "size_asc") VIEW.sort((a, b) => num(a._size) - num(b._size));
 }
@@ -209,13 +223,12 @@ function renderList() {
   ui.list.innerHTML = VIEW.map(row => {
     const link = row._link;
     const extra = [
-      row.accountLabel ? row.accountLabel : "",
       row.mimeType ? row.mimeType : "",
       row._category ? `Cat: ${row._category}` : "",
       row._series ? `Serie/Saga: ${row._series}` : "",
       row._season ? `Temp: ${row._season}` : "",
       row.size ? fmtBytes(row.size) : "",
-      row._date ? row._date : ""
+      fecha(row._date)
     ].filter(Boolean).join(" • ");
 
     return `
@@ -229,9 +242,9 @@ function renderList() {
         </div>
 
         <div class="btns">
-          <button class="btnSmall" onclick="openLink('${escapeJs(link)}')">Abrir</button>
-          <button class="btnSmall" onclick="copyText('${escapeJs(link)}')">Copiar link</button>
-          <button class="btnSmall" onclick="copyText('${escapeJs(row.fileId || "")}')">Copiar ID</button>
+          <button class="btnSmall" data-abrir="${escapeHtml(link)}">Abrir</button>
+          <button class="btnSmall" data-copiar="${escapeHtml(link)}">Copiar link</button>
+          <button class="btnSmall" data-copiar="${escapeHtml(row.fileId)}">Copiar ID</button>
         </div>
       </div>
     `;
@@ -261,8 +274,8 @@ function renderGrid() {
           <div class="small" title="${escapeHtml(sub)}">${escapeHtml(sub || row.mimeType || "")}</div>
         </div>
         <div class="cardBtns">
-          <button class="btnSmall" onclick="openLink('${escapeJs(link)}')">Abrir</button>
-          <button class="btnSmall" onclick="copyText('${escapeJs(link)}')">Copiar link</button>
+          <button class="btnSmall" data-abrir="${escapeHtml(link)}">Abrir</button>
+          <button class="btnSmall" data-copiar="${escapeHtml(link)}">Copiar link</button>
         </div>
       </div>
     `;
@@ -272,23 +285,30 @@ function renderGrid() {
 // === ACTIONS ===
 function openLink(url) {
   if (!url) { toast("No hay link"); return; }
-  window.open(url, "_blank");
+  window.open(url, "_blank", "noopener");
 }
 
-async function copyText(t) {
+async function copyText(t, aviso = "Copiado") {
+  if (!t) { toast("No hay link"); return; }
   try {
-    await navigator.clipboard.writeText(String(t || ""));
-    toast("Copiado");
+    await navigator.clipboard.writeText(t);
+    toast(aviso);
   } catch {
     toast("No se pudo copiar");
   }
 }
 
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-abrir], [data-copiar]");
+  if (!b) return;
+  if ("abrir" in b.dataset) openLink(b.dataset.abrir);
+  else copyText(b.dataset.copiar);
+});
+
 ui.btnCopyGroup.addEventListener("click", async () => {
   const links = VIEW.map(x => x._link).filter(Boolean);
   if (!links.length) { toast("No hay links"); return; }
-  await copyText(links.join("\n"));
-  toast(`Copiados ${links.length} links`);
+  await copyText(links.join("\n"), `Copiados ${links.length} links`);
 });
 
 // === SAFE HTML helpers ===
@@ -296,10 +316,6 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
-}
-function escapeJs(s) {
-  // mínimo para meter dentro de comillas simples
-  return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
 // === EVENTS ===
