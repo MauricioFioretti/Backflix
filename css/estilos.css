@@ -555,3 +555,8 @@ select:focus, input:focus{
     border-radius: 14px;
   }
 }
+
+/* Con menos de 16px, el iPhone agranda la pantalla al tocar un campo */
+@media (max-width: 760px) {
+  input, select { font-size: 16px !important; }
+}
