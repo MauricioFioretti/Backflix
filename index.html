@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Backflix</title>
   <link rel="icon" href="./img/B-12-7-2024.png" type="image/png">
-  <link rel="stylesheet" href="./css/estilos.css" />
+  <link rel="stylesheet" href="./css/estilos.css?v=2" />
 </head>
 
 <body>
@@ -37,12 +37,12 @@
   <main class="wrap">
     <section class="filters card">
       <div class="field grow">
-        <label>Buscar</label>
+        <label for="q">Buscar</label>
         <input id="q" placeholder="Nombre contiene..." />
       </div>
 
       <div class="field">
-        <label>Tipo</label>
+        <label for="type">Tipo</label>
         <select id="type">
           <option value="all">Todos</option>
           <option value="video">Video</option>
@@ -57,28 +57,28 @@
       </div>
 
       <div class="field">
-        <label>Categoría</label>
+        <label for="category">Categoría</label>
         <select id="category">
           <option value="">Todas</option>
         </select>
       </div>
 
       <div class="field">
-        <label>Serie / Saga</label>
+        <label for="series">Serie / Saga</label>
         <select id="series">
           <option value="">Todas</option>
         </select>
       </div>
 
       <div class="field">
-        <label>Temporada</label>
+        <label for="season">Temporada</label>
         <select id="season" disabled>
           <option value="">Todas</option>
         </select>
       </div>
 
       <div class="field">
-        <label>Orden</label>
+        <label for="sort">Orden</label>
         <select id="sort">
           <option value="date_desc">Fecha (nuevo → viejo)</option>
           <option value="date_asc">Fecha (viejo → nuevo)</option>
@@ -90,7 +90,7 @@
       </div>
 
       <div class="field">
-        <label>Vista</label>
+        <label for="view">Vista</label>
         <select id="view">
           <option value="list">Lista</option>
           <option value="grid" selected>Grid</option>
@@ -114,7 +114,7 @@
 
   <div id="toast" class="toast" style="display:none"></div>
 
-  <script src="./js/scripts.js"></script>
+  <script src="./js/scripts.js?v=2"></script>
 </body>
 
 </html>
